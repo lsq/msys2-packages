@@ -42,6 +42,7 @@ prepare() {
   sed -i 's/\.la:/.dll:/g' gtags.conf.in
   autoconf -fiv
   # sed -i 's/\(CURSES_LIBS=".*-lncurses\)/\1 -lncursesw/' configure
+  sed -i 's|#include <sys/wait.h>|#ifndef _WIN32\n#include <sys/wait.h>\n#endif|' "${srcdir}/${_global_srcdir}/gtags/gtags-module.h"
 }
 
 build() {
