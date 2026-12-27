@@ -55,7 +55,7 @@ build() {
   # make install STRIP=true DESTDIR="$(pwd)"
   # mingw32-make build || msg2 "build failed"
   # GOOS=windows GOARCH=amd64 go build -o bin/make-ls.exe ./cmd/make-ls
-  if [ -f ./bin/${_realname}.exe ];then
+  if [ -f ./bin/${_realname} ];then
      mv ./bin/${_realname} .
      mv ./bin/${_vimParse} .
   else
