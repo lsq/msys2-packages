@@ -3,7 +3,7 @@
 _realname=global
 pkgbase=mingw-w64-${_realname}
 pkgname="${MINGW_PACKAGE_PREFIX}-${_realname}"
-pkgver=6.7
+pkgver=7.0
 pkgrel=1
 pkgdesc="GNU GLOBAL source code tagging system (mingw-w64)"
 arch=('any')
@@ -27,9 +27,9 @@ makedepends=(
 )
 source=("https://ftp.gnu.org/gnu/${_realname}/${_realname}-${pkgver}.tar.gz"{,.sig}
         '001-global-6.6.2-mingw64.patch')
-sha256sums=('fdab590c9bda2d68d55e99c51c7e60c2c8595ae4dcebab9bbbb0795f2a5c8bf7'
+sha256sums=('9c7726c985f6da1f4d17825d371ee6156d4aa5cb1c9b8a715ad1298c83b828db'
             'SKIP'
-            'SKIP')
+            'a7d464e7aa7109ee4128b7e9b855907387e62c5836b6c0484dd36c9a35e108a2')
 validpgpkeys=('26F631B43D624A927E6F1C33969C3BE389DDA6EB') # Shigio YAMAGUCHI <shigio@gnu.org>
 install=${_realname}.install
 
