@@ -56,8 +56,8 @@ build() {
   # mingw32-make build || msg2 "build failed"
   # GOOS=windows GOARCH=amd64 go build -o bin/make-ls.exe ./cmd/make-ls
   if [ -f ./bin/${_realname}.exe ];then
-     mv ./bin/${_realname}.exe .
-     mv ./bin/${_vimParse}.exe .
+     mv ./bin/${_realname} .
+     mv ./bin/${_vimParse} .
   else
      msg2 "build failed"
   fi
@@ -67,7 +67,7 @@ build() {
 
 package() {
   cd "${srcdir}/${_realname}"
-  file ./${_realname}.exe
+  file ./${_realname}
   MSYS2_ARG_CONV_EXCL="MINGW_PREFIX=" \
   install -D -m 755 --target-directory "${pkgdir}/${MINGW_PREFIX}/bin" ${_realname}
   install -D -m 755 --target-directory "${pkgdir}/${MINGW_PREFIX}/bin" ${_vimParse}
