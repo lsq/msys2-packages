@@ -1,0 +1,79 @@
+# Maintainer: Alexey Pavlov <Alexpux@gmail.com>
+# Contributor: Renato Silva <br.renatosilva@gmail.com>
+
+_realname=vimls
+_vimParse=vimparse
+pkgbase=mingw-w64-${_realname}
+pkgname="${MINGW_PACKAGE_PREFIX}-${_realname}"
+pkgdesc='Language Server for vim script'
+pkgver=0.1.26.r35.1010736
+pkgrel=1
+arch=('any')
+mingw_arch=('mingw32' 'mingw64' 'ucrt64' 'clang64' 'clangarm64')
+url='https://github.com/neoclide/vimls-go.git'
+# surl='https://github.com/lsq/libiconv.git'
+surl='https://github.com/neoclide/vimls-go.git'
+# surl='/c/Users/Administrator/github/libiconv'
+license=('spdx:GPL-3.0-or-later')
+makedepends=("${MINGW_PACKAGE_PREFIX}-cc"
+             "${MINGW_PACKAGE_PREFIX}-autotools"
+             "${MINGW_PACKAGE_PREFIX}-go")
+source=("$_realname"::"git+${surl}"
+        # fix-pointer-buf.patch
+        )
+sha256sums=('SKIP')
+options=('!strip')
+
+apply_patch_with_msg() {
+  for _patch in "$@"
+  do
+    msg2 "Applying ${_patch}"
+    patch -Nbp1 -i "${srcdir}/${_patch}"
+  done
+}
+
+pkgver() {
+    cd "${srcdir}/${_realname}"
+
+    latest_version_published=$(git describe --tags --abbrev=0 | tail -1 | sed 's/^v//')
+    # latest_commit_hash=$(git log -1 --format="%h")
+    # echo "$latest_version_published.$latest_commit_hash"
+    printf "%s.r%s.%s" $latest_version_published $(git rev-list --count HEAD) $(git rev-parse --short HEAD)
+}
+
+prepare() {
+  cd "${srcdir}/${_realname}"
+
+  head Makefile
+  go env
+  msg2 "运行 ..."
+}
+
+build() {
+  cd "${srcdir}/${_realname}"
+  mingw32-make STRIP=true
+  # make install STRIP=true DESTDIR="$(pwd)"
+  # mingw32-make build || msg2 "build failed"
+  # GOOS=windows GOARCH=amd64 go build -o bin/make-ls.exe ./cmd/make-ls
+  if [ -f ./bin/${_realname}.exe ];then
+     mv ./bin/${_realname}.exe .
+     mv ./bin/${_vimParse}.exe .
+  else
+     msg2 "build failed"
+  fi
+
+  file ./${_realname}
+}
+
+package() {
+  cd "${srcdir}/${_realname}"
+  file ./${_realname}.exe
+  MSYS2_ARG_CONV_EXCL="MINGW_PREFIX=" \
+  install -D -m 755 --target-directory "${pkgdir}/${MINGW_PREFIX}/bin" ${_realname}
+  install -D -m 755 --target-directory "${pkgdir}/${MINGW_PREFIX}/bin" ${_vimParse}
+  install -d "${pkgdir}/${MINGW_PREFIX}/share/doc/${_realname}"
+  cp -r docs/* "${pkgdir}/${MINGW_PREFIX}/share/doc/${_realname}/"
+  cp -r README.md "${pkgdir}/${MINGW_PREFIX}/share/doc/${_realname}/"
+  file "${pkgdir}/${MINGW_PREFIX}/bin/${_realname}.exe"
+  ls -R "${pkgdir}"
+}
