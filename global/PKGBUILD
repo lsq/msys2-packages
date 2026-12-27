@@ -73,6 +73,8 @@ check() {
 
 package() {
   cd "${srcdir}"/build-${MSYSTEM}
+  # 生成当前架构对应的 .install 文件并替换 @PREFIX@（如将 /ucrt64 去掉前导斜杠变为 ucrt64）
+  sed -i "s|@PREFIX@|${MINGW_PREFIX#/}|g" "${srcdir}/global.install"
   mingw32-make install DESTDIR="${pkgdir}"
   install -d "${pkgdir}${MINGW_PREFIX}/share/vim/vimfiles/plugin"
   mv "$pkgdir${MINGW_PREFIX}/share/gtags/gtags.vim" \
@@ -84,6 +86,4 @@ package() {
     "$pkgdir${MINGW_PREFIX}/share/emacs/site-lisp/gtags.el"
  
   cd "${srcdir}"/../pkg/"${MINGW_PACKAGE_PREFIX}-${_realname}${MINGW_PREFIX}" || exit 1
-  7z a -mx=9 "${_global_srcdir}_x64.zip" .
-  mv "${_global_srcdir}_x64.zip" "${srcdir}"/..
 }

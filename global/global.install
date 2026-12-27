@@ -1,31 +1,1 @@
-post_install() {
-    echo ">>> global has been installed."
-    echo ">>> Please edit /ucrt64/share/gtags/gtags.conf to configure ctagscom path."
-    # 从包名判断架构
-    if [[ "$pkgname" == *"-clang-"* ]] || [[ "$pkgname" == *"clang64"* ]]; then
-        _arch="clang64"
-    elif [[ "$pkgname" == *"-ucrt-"* ]] || [[ "$pkgname" == *"ucrt64"* ]]; then
-        _arch="ucrt64"
-    fi
-    if command -v ctags >/dev/null 2>&1; then
-        ctagscom=$(sed -n 's/:/\\\\:/p' <<<"$(cygpath -m "$(which ctags)")")
-        sed -i 's|\(:ctagscom=\).*\(:\\\)|\1'"$ctagscom"'\2|g' "${_arch}/share/gtags/gtags.conf"
-    fi
-}
-
-post_upgrade() {
-    if [ "$(vercmp "$2" "$1")" -lt 0 ]; then
-        echo ">>> Upgrading from a very old version! Check compatibility."
-    fi
-    # 从包名判断架构
-    if [[ "$pkgname" == *"-clang-"* ]] || [[ "$pkgname" == *"clang64"* ]]; then
-        _arch="clang64"
-    elif [[ "$pkgname" == *"-ucrt-"* ]] || [[ "$pkgname" == *"ucrt64"* ]]; then
-        _arch="ucrt64"
-    fi
-    if command -v ctags >/dev/null 2>&1; then
-        ctagscom=$(sed -n 's/:/\\\\:/p' <<<"$(cygpath -m "$(which ctags)")")
-        sed -i 's|\(:ctagscom=\).*\(:\\\)|\1'"$ctagscom"'\2|g' "${_arch}/share/gtags/gtags.conf"
-    fi
-    echo ">>> global upgraded successfully."
-}
+post_install() {    local _prefix="@PREFIX@"    echo ">>> global has been installed."    echo ">>> Please edit /${_prefix}/share/gtags/gtags.conf to configure ctagscom path."    if command -v ctags >/dev/null 2>&1; then        ctagscom=$(sed -n 's/:/\\\\:/p' <<<"$(cygpath -m "$(command -v ctags)")")        sed -i 's|\(:ctagscom=\).*\(:\\\)|\1'"$ctagscom"'\2|g' "${_prefix}/share/gtags/gtags.conf"    fi}post_upgrade() {    local _prefix="@PREFIX@"    # 对比旧版本 ($2) 是否低于某个特定兼容版本（如 6.6.10，可按需修改）    if [ "$(vercmp "$2" "6.6.10")" -lt 0 ]; then        echo ">>> Upgrading from a very old version! Check compatibility."    fi    if command -v ctags >/dev/null 2>&1; then        ctagscom=$(sed -n 's/:/\\\\:/p' <<<"$(cygpath -m "$(command -v ctags)")")        sed -i 's|\(:ctagscom=\).*\(:\\\)|\1'"$ctagscom"'\2|g' "${_prefix}/share/gtags/gtags.conf"    fi    echo ">>> global upgraded successfully."}
