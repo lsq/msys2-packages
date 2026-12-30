@@ -4,7 +4,7 @@
 _realname=tree-sitter-make
 pkgbase=mingw-w64-python-${_realname}
 pkgname=("${MINGW_PACKAGE_PREFIX}-python-${_realname}")
-pkgver=1.1.1.r63.70613f3
+pkgver=1.1.1.r67.b96175c
 pkgrel=1
 pkgdesc="Makefile grammar for tree-sitter"
 # mingw_arch=('mingw64' 'ucrt64' 'clang64' 'clangarm64')
